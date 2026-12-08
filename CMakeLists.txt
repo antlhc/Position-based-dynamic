@@ -11,6 +11,7 @@ qt_add_executable(Projet_Cpp
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
+    canvas.h canvas.cpp
 )
 
 target_link_libraries(Projet_Cpp
