@@ -11,6 +11,14 @@ qt_add_executable(Projet_Cpp
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
+    particle.h
+    particle.cpp
+    constraint.h
+    constraint.cpp
+    solver.h
+    solver.cpp
+    canvaswidget.h
+    canvaswidget.cpp
 )
 
 target_link_libraries(Projet_Cpp
