@@ -30,7 +30,7 @@ void solveParticleCollision(Particle& pi, Particle& pj) {
     float dist = x_ji.length();
     float C = dist - (pi.r + pj.r);
 
-    if (C < 0.0f && dist > 1e-6f) {
+    if ((C < 0.0f) && (dist > 1e-6)) {
         float w_sum = pi.inv_m + pj.inv_m;
         if (w_sum <= 0.0f) return;
 

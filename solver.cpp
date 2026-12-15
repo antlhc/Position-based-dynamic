@@ -97,7 +97,7 @@ void Solver::step(float dt) {
 
         if (vn_pre < -1.0f) {
             QVector2D v_tangent = v_old[c.particleIndex] - vn_pre * c.normal;
-            p.v = v_tangent + (-restitution * vn_pre) * c.normal;
+            p.v += (-restitution * vn_pre) * c.normal;
             v_old[c.particleIndex] = p.v;
         }
     }
