@@ -23,7 +23,7 @@ public:
     QVector2D gravity = QVector2D(0.0f, 980.0f);
     bool gravityEnabled = true;
     int substeps = 8;
-    float restitution = 0.8f;
+    float restitution = 0.6f;
 
 private:
     std::vector<Particle> m_particles;

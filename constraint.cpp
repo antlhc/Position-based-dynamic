@@ -25,7 +25,7 @@ void solveStaticCircle(Particle& p, const StaticCircle& circle, float restitutio
     float d = diff.length();
     float sdf = d - (circle.R + p.r);
 
-    if (sdf < 0.0f && d > 1e-6f) {
+    if (sdf < 0.0f && (d > 1e-6f)) {
         // Move particle out of static circle
         QVector2D n = diff / d;
         p.p_tilde -= sdf * n;

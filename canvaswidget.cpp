@@ -14,6 +14,7 @@ CanvasWidget::CanvasWidget(QWidget* parent) : QWidget(parent) {
 
     m_spawnTimer = new QTimer(this);
     connect(m_spawnTimer, &QTimer::timeout, this, &CanvasWidget::spawnAtCursor);
+
 }
 
 void CanvasWidget::resizeEvent(QResizeEvent* event) {
@@ -44,6 +45,18 @@ void CanvasWidget::spawnAtCursor() {
             m_solver.addLink(m_lastLinkedIdx, newIdx, std::max(dist, 30.0f), 0.8f);
         }
         m_lastLinkedIdx = newIdx;
+    }
+    update();
+}
+
+void CanvasWidget::spawnAt(QVector2D spawnPosition) {
+    if (m_mode == SpawnMode::Normal) {
+        float radius = QRandomGenerator::global()->bounded(12, 24);
+        QColor color = QColor::fromHsv(QRandomGenerator::global()->bounded(360), 180, 240);
+        m_solver.addParticle(Particle(spawnPosition, radius, radius * 0.1f, QVector2D(0, 0), color));
+    }
+    else if (m_mode == SpawnMode::Static) {
+        m_solver.addStaticCircle({ spawnPosition, 30.0f });
     }
     update();
 }
@@ -90,6 +103,9 @@ void CanvasWidget::keyPressEvent(QKeyEvent* event) {
         m_solver.clear();
         update();
     }
+    else if (event->key() == Qt::Key_G) { // create grid
+        createGrid();
+    }
 }
 
 void CanvasWidget::onTick() {
@@ -131,4 +147,20 @@ void CanvasWidget::paintEvent(QPaintEvent* /*event*/) {
 
     painter.setPen(Qt::white);
     painter.drawText(QPointF(margin, 25), "Mode: " + modeName + "  |  Right-Click: Switch  |  C: Clear");
+}
+
+void CanvasWidget::createGrid() {
+    m_mode = SpawnMode::Static;
+    QVector2D spawnPosition;
+    for (int i=0; i<6; i++) {
+        for (int j=0; j<7; j++) {
+            QVector2D pos1(71+j*199, 120+180*i);
+            QVector2D pos2(171+j*199, 210+180*i);
+            spawnAt(pos1);
+            spawnAt(pos2);
+        }
+        QVector2D pos1(71+7*199, 120+180*i);
+        spawnAt(pos1);
+    }
+    m_mode = SpawnMode::Normal;
 }

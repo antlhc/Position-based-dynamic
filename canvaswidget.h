@@ -26,10 +26,12 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    void createGrid();
 
 private slots:
     void onTick();
     void spawnAtCursor();
+    void spawnAt(QVector2D spawnPosition);
 
 private:
     Solver m_solver;
