@@ -41,7 +41,7 @@ void CanvasWidget::spawnAtCursor() {
 
         if (m_lastLinkedIdx != -1) {
             float targetDist = m_solver.getParticles()[m_lastLinkedIdx].r + m_solver.getParticles()[newIdx].r;
-            m_solver.addLink(m_lastLinkedIdx, newIdx, targetDist, 300.0f);
+            m_solver.addLink({ m_lastLinkedIdx, newIdx, targetDist });
         }
         m_lastLinkedIdx = newIdx;
     }

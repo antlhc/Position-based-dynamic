@@ -3,9 +3,10 @@
 void Solver::addParticle(const Particle& p) { m_particles.push_back(p); }
 void Solver::addPlane(const Plane& plane) { m_planes.push_back(plane); }
 void Solver::addStaticCircle(const StaticCircle& circle) { m_circles.push_back(circle); }
-void Solver::addLink(int i, int j, float length, float gamma) {
-    m_links.push_back({i, j, length, gamma});
+void Solver::addLink(const DistanceLink& link) {
+    m_links.push_back(link);
 }
+
 
 void Solver::clear() {
     m_particles.clear();

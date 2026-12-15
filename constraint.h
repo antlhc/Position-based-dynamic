@@ -19,7 +19,8 @@ struct DistanceLink {
     int i;
     int j;
     float L;
-    float gamma;
+    float gamma = 300.0f;   // Spring stiffness
+    float damping = 8.0f;   // Spring damping
 };
 
 namespace ConstraintSolver {

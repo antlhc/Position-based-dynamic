@@ -68,14 +68,14 @@ void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& lin
     if (d < 1e-6f) return;
 
     float stretch = d - link.L;
-    if (stretch <= 0.0f) return; // Let solveParticleCollision handle pushing apart
 
     QVector2D n = diff / d;
     float v_rel = QVector2D::dotProduct(pi.v - pj.v, n);
-    float force = link.gamma * stretch + 8.0f * v_rel;
+    float force = link.gamma * stretch + link.damping * v_rel;
 
     pi.v -= force * pi.inv_m * sub_dt * n;
     pj.v += force * pj.inv_m * sub_dt * n;
 }
+
 
 }
