@@ -5,11 +5,6 @@
 #include "constraint.h"
 #include <vector>
 
-struct Contact {
-    int particleIndex;
-    QVector2D normal;
-};
-
 class Solver {
 public:
     void step(float dt);
@@ -27,12 +22,10 @@ public:
 
     QVector2D gravity = QVector2D(0.0f, 980.0f);
     bool gravityEnabled = true;
-    int constraintIterations = 5;
+    int substeps = 8;
     float restitution = 0.8f;
 
 private:
-    void addContact(std::vector<Contact>& contacts, int idx, const QVector2D& n);
-
     std::vector<Particle> m_particles;
     std::vector<Plane> m_planes;
     std::vector<StaticCircle> m_circles;

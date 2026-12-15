@@ -23,10 +23,10 @@ struct DistanceLink {
 };
 
 namespace ConstraintSolver {
-void solveGroundPlane(Particle& p, const Plane& plane);
-void solveStaticCircle(Particle& p, const StaticCircle& circle);
-void solveParticleCollision(Particle& pi, Particle& pj);
-void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& link, int n_substeps);
+void solvePlane(Particle& p, const Plane& plane, float restitution);
+void solveStaticCircle(Particle& p, const StaticCircle& circle, float restitution);
+void solveParticleCollision(Particle& pi, Particle& pj, float restitution);
+void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& link, int substeps);
 }
 
 #endif
