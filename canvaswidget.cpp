@@ -29,9 +29,9 @@ void CanvasWidget::resizeEvent(QResizeEvent* event) {
 
 void CanvasWidget::spawnAtCursor() {
     if (m_mode == SpawnMode::Normal) {
-        float radius = QRandomGenerator::global()->bounded(12, 24);
-        QColor color = QColor::fromHsv(QRandomGenerator::global()->bounded(360), 180, 240);
-        m_solver.addParticle(Particle(m_mousePos, radius, radius * 0.1f, QVector2D(0, 0), color));
+        Particle p(m_mousePos);
+        p.color = QColor::fromHsv(m_lastColor = (m_lastColor + 3) % 360, 180, 240);
+        m_solver.addParticle(p);
     }
     else if (m_mode == SpawnMode::Static) {
         m_solver.addStaticCircle({ m_mousePos, 30.0f });

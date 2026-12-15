@@ -40,6 +40,7 @@ private:
     QVector2D m_mousePos;
     SpawnMode m_mode = SpawnMode::Normal;
     int m_lastLinkedIdx = -1;
+    int m_lastColor = 0;
     const float m_dt = 1.0f / 60.0f;
 };
 
