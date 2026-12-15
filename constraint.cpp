@@ -59,21 +59,23 @@ void solveParticleCollision(Particle& pi, Particle& pj, float restitution) {
     }
 }
 
-void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& link, int substeps) {
+void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& link, float sub_dt) {
     Particle& pi = particles[link.i];
     Particle& pj = particles[link.j];
 
-    QVector2D diff = pi.p_tilde - pj.p_tilde;
+    QVector2D diff = pi.p - pj.p;
     float d = diff.length();
-    float w_sum = pi.inv_m + pj.inv_m;
-    if (d < 1e-6f || w_sum <= 0.0f) return;
+    if (d < 1e-6f) return;
 
-    float C = d - link.L;
-    float beta = 1.0f - std::pow(1.0f - link.gamma, 1.0f / static_cast<float>(substeps));
+    float stretch = d - link.L;
+
     QVector2D n = diff / d;
+    float v_rel = QVector2D::dotProduct(pi.v - pj.v, n);
+    float force = link.gamma * stretch + link.damping * v_rel;
 
-    pi.p_tilde -= (pi.inv_m / w_sum) * beta * C * n;
-    pj.p_tilde += (pj.inv_m / w_sum) * beta * C * n;
+    pi.v -= force * pi.inv_m * sub_dt * n;
+    pj.v += force * pj.inv_m * sub_dt * n;
 }
+
 
 }
