@@ -152,7 +152,7 @@ void CanvasWidget::paintEvent(QPaintEvent* /*event*/) {
 void CanvasWidget::createGrid() {
     m_mode = SpawnMode::Static;
     QVector2D spawnPosition;
-    for (int i=0; i<6; i++) {
+    for (int i=0; i<3; i++) {
         for (int j=0; j<7; j++) {
             QVector2D pos1(71+j*199, 120+180*i);
             QVector2D pos2(171+j*199, 210+180*i);
@@ -160,6 +160,15 @@ void CanvasWidget::createGrid() {
             spawnAt(pos2);
         }
         QVector2D pos1(71+7*199, 120+180*i);
+        spawnAt(pos1);
+    }
+
+    for (int i=4; i<8; i++) {
+        for (int j=0; j<7; j++) {
+            QVector2D pos1(71+j*199, 660+60+30*i);
+            spawnAt(pos1);
+        }
+        QVector2D pos1(71+7*199, 660+60+30*i);
         spawnAt(pos1);
     }
     m_mode = SpawnMode::Normal;
