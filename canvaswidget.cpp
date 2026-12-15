@@ -30,7 +30,7 @@ void CanvasWidget::resizeEvent(QResizeEvent* event) {
 void CanvasWidget::spawnAtCursor() {
     if (m_mode == SpawnMode::Normal) {
         Particle p(m_mousePos);
-        p.color = QColor::fromHsv(QRandomGenerator::global()->bounded(360), 180, 240);
+        p.color = QColor::fromHsv(m_lastColor = (m_lastColor + 3) % 360, 180, 240);
         m_solver.addParticle(p);
     }
     else if (m_mode == SpawnMode::Static) {
