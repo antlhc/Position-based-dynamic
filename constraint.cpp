@@ -38,6 +38,7 @@ void solveParticleCollision(Particle& pi, Particle& pj, float restitution) {
     float d = diff.length();
     float overlap = (pi.r + pj.r) - d;
 
+
     if (overlap > 0.0f && d > 1e-6f) {
         float w_sum = pi.inv_m + pj.inv_m;
         // Check if at least one ball can move

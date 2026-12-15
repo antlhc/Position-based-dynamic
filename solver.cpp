@@ -22,14 +22,14 @@ void Solver::step(float dt) {
     float sub_dt = dt / static_cast<float>(substeps);
 
     for (int s = 0; s < substeps; ++s) {
-        // 1. Integrate velocity & predict positions
+        // Integrate velocity & predict positions
         for (auto& p : m_particles) {
             if (p.inv_m == 0.0f) continue;
-            if (gravityEnabled) p.v += sub_dt * gravity;
-            p.p_tilde = p.p + sub_dt * p.v;
+            if (gravityEnabled) p.v += sub_dt * gravity; // add gravity acceleration
+            p.p_tilde = p.p + sub_dt * p.v; // update acceleration
         }
 
-        // 2. Solve constraints
+        // Solve constraints
         for (const auto& link : m_links) {
             ConstraintSolver::solveDistanceLink(m_particles, link, substeps);
         }
@@ -48,7 +48,8 @@ void Solver::step(float dt) {
             }
         }
 
-        // 3. Commit positions & adjust velocity for linked motion
+
+        // Commit positions & adjust velocity for linked motion
         for (auto& p : m_particles) {
             if (p.inv_m == 0.0f) continue;
             if (!m_links.empty()) {
