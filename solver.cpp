@@ -22,41 +22,39 @@ void Solver::step(float dt) {
     float sub_dt = dt / static_cast<float>(substeps);
 
     for (int s = 0; s < substeps; ++s) {
-        // Integrate velocity & predict positions
-        for (auto& p : m_particles) {
-            if (p.inv_m == 0.0f) continue;
-            if (gravityEnabled) p.v += sub_dt * gravity; // add gravity acceleration
-            p.p_tilde = p.p + sub_dt * p.v; // update acceleration
-        }
-
-        // Solve constraints
+        // 1. Apply spring links & gravity, then predict positions
         for (const auto& link : m_links) {
-            ConstraintSolver::solveDistanceLink(m_particles, link, substeps);
-        }
-        for (size_t i = 0; i < m_particles.size(); ++i) {
-            for (size_t j = i + 1; j < m_particles.size(); ++j) {
-                ConstraintSolver::solveParticleCollision(m_particles[i], m_particles[j], restitution);
-            }
+            ConstraintSolver::solveDistanceLink(m_particles, link, sub_dt);
         }
         for (auto& p : m_particles) {
             if (p.inv_m == 0.0f) continue;
-            for (const auto& plane : m_planes) {
-                ConstraintSolver::solvePlane(p, plane, restitution);
+            if (gravityEnabled) p.v += sub_dt * gravity;
+            p.p_tilde = p.p + sub_dt * p.v;
+        }
+
+        // 2. Solve particle collisions & boundaries
+        for (int iter = 0; iter < 3; ++iter) {
+            for (size_t i = 0; i < m_particles.size(); ++i) {
+                for (size_t j = i + 1; j < m_particles.size(); ++j) {
+                    ConstraintSolver::solveParticleCollision(m_particles[i], m_particles[j], restitution);
+                }
             }
-            for (const auto& circle : m_circles) {
-                ConstraintSolver::solveStaticCircle(p, circle, restitution);
+            for (auto& p : m_particles) {
+                if (p.inv_m == 0.0f) continue;
+                for (const auto& plane : m_planes) {
+                    ConstraintSolver::solvePlane(p, plane, restitution);
+                }
+                for (const auto& circle : m_circles) {
+                    ConstraintSolver::solveStaticCircle(p, circle, restitution);
+                }
             }
         }
 
-
-        // Commit positions & adjust velocity for linked motion
+        // 3. Commit positions
         for (auto& p : m_particles) {
-            if (p.inv_m == 0.0f) continue;
-            if (!m_links.empty()) {
-                // Blend PBD displacement velocity for stretchy/swinging links
-                p.v = (p.p_tilde - p.p) / sub_dt;
+            if (p.inv_m > 0.0f) {
+                p.p = p.p_tilde;
             }
-            p.p = p.p_tilde;
         }
     }
 }

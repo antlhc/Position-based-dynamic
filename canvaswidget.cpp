@@ -40,8 +40,8 @@ void CanvasWidget::spawnAtCursor() {
         m_solver.addParticle(Particle(m_mousePos, 14.0f, 1.0f, QVector2D(0, 0), QColor(240, 170, 60)));
 
         if (m_lastLinkedIdx != -1) {
-            float dist = (m_solver.getParticles()[newIdx].p - m_solver.getParticles()[m_lastLinkedIdx].p).length();
-            m_solver.addLink(m_lastLinkedIdx, newIdx, std::max(dist, 30.0f), 0.8f);
+            float targetDist = m_solver.getParticles()[m_lastLinkedIdx].r + m_solver.getParticles()[newIdx].r;
+            m_solver.addLink(m_lastLinkedIdx, newIdx, targetDist, 300.0f);
         }
         m_lastLinkedIdx = newIdx;
     }

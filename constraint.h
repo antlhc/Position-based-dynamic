@@ -26,7 +26,7 @@ namespace ConstraintSolver {
 void solvePlane(Particle& p, const Plane& plane, float restitution);
 void solveStaticCircle(Particle& p, const StaticCircle& circle, float restitution);
 void solveParticleCollision(Particle& pi, Particle& pj, float restitution);
-void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& link, int substeps);
+void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& link, float sub_dt);
 }
 
 #endif
