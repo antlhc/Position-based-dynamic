@@ -3,60 +3,73 @@
 
 namespace ConstraintSolver {
 
-void solveGroundPlane(Particle& p, const Plane& plane) {
+static void applyBounce(Particle& p, const QVector2D& n, float restitution) {
+    float vn = QVector2D::dotProduct(p.v, n);
+    if (vn < -10.0f) {
+        p.v -= (1.0f + restitution) * vn * n;
+    }
+}
+
+void solvePlane(Particle& p, const Plane& plane, float restitution) {
     float dist = QVector2D::dotProduct(p.p_tilde - plane.p_c, plane.n_c) - p.r;
     if (dist < 0.0f) {
-        QVector2D q_c = p.p_tilde - QVector2D::dotProduct(p.p_tilde - plane.p_c, plane.n_c) * plane.n_c;
-        float C = QVector2D::dotProduct(p.p_tilde - q_c, plane.n_c) - p.r;
-        p.p_tilde += -C * plane.n_c;
+        p.p_tilde -= dist * plane.n_c;
+        applyBounce(p, plane.n_c, restitution);
     }
 }
 
-void solveStaticCircle(Particle& p, const StaticCircle& circle) {
+void solveStaticCircle(Particle& p, const StaticCircle& circle, float restitution) {
     QVector2D diff = p.p_tilde - circle.c;
     float d = diff.length();
-    if (d < 1e-6f) return;
+    float sdf = d - (circle.R + p.r);
 
-    float sdf = d - circle.R - p.r;
-    if (sdf < 0.0f) {
-        QVector2D n_c = diff / d;
-        QVector2D p_c = p.p_tilde - sdf * n_c;
-        solveGroundPlane(p, { p_c, n_c });
+    if (sdf < 0.0f && d > 1e-6f) {
+        QVector2D n = diff / d;
+        p.p_tilde -= sdf * n;
+        applyBounce(p, n, restitution);
     }
 }
 
-void solveParticleCollision(Particle& pi, Particle& pj) {
-    QVector2D x_ji = pi.p_tilde - pj.p_tilde;
-    float dist = x_ji.length();
-    float C = dist - (pi.r + pj.r);
+void solveParticleCollision(Particle& pi, Particle& pj, float restitution) {
+    QVector2D diff = pi.p_tilde - pj.p_tilde;
+    float d = diff.length();
+    float overlap = (pi.r + pj.r) - d;
 
-    if ((C < 0.0f) && (dist > 1e-6)) {
+
+    if (overlap > 0.0f && d > 1e-6f) {
         float w_sum = pi.inv_m + pj.inv_m;
         if (w_sum <= 0.0f) return;
 
-        QVector2D dir = x_ji / dist;
-        pi.p_tilde += -(pi.inv_m / w_sum) * C * dir;
-        pj.p_tilde +=  (pj.inv_m / w_sum) * C * dir;
+        QVector2D n = diff / d;
+        pi.p_tilde += (pi.inv_m / w_sum) * overlap * n;
+        pj.p_tilde -= (pj.inv_m / w_sum) * overlap * n;
+
+        // Relative velocity bounce along collision normal
+        QVector2D v_rel = pi.v - pj.v;
+        float vn = QVector2D::dotProduct(v_rel, n);
+        if (vn < -10.0f) {
+            float impulse = -(1.0f + restitution) * vn / w_sum;
+            pi.v += impulse * pi.inv_m * n;
+            pj.v -= impulse * pj.inv_m * n;
+        }
     }
 }
 
-void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& link, int n_substeps) {
+void solveDistanceLink(std::vector<Particle>& particles, const DistanceLink& link, int substeps) {
     Particle& pi = particles[link.i];
     Particle& pj = particles[link.j];
 
-    QVector2D x_ji = pi.p_tilde - pj.p_tilde;
-    float dist = x_ji.length();
-    if (dist < 1e-6f) return;
-
+    QVector2D diff = pi.p_tilde - pj.p_tilde;
+    float d = diff.length();
     float w_sum = pi.inv_m + pj.inv_m;
-    if (w_sum <= 0.0f) return;
+    if (d < 1e-6f || w_sum <= 0.0f) return;
 
-    float C = dist - link.L;
-    float beta = 1.0f - std::pow(1.0f - link.gamma, 1.0f / static_cast<float>(n_substeps));
-    QVector2D dir = x_ji / dist;
+    float C = d - link.L;
+    float beta = 1.0f - std::pow(1.0f - link.gamma, 1.0f / static_cast<float>(substeps));
+    QVector2D n = diff / d;
 
-    pi.p_tilde += -(pi.inv_m / w_sum) * beta * C * dir;
-    pj.p_tilde +=  (pj.inv_m / w_sum) * beta * C * dir;
+    pi.p_tilde -= (pi.inv_m / w_sum) * beta * C * n;
+    pj.p_tilde += (pj.inv_m / w_sum) * beta * C * n;
 }
 
 }

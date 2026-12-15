@@ -4,7 +4,14 @@
 #include <QWidget>
 #include <QTimer>
 #include <QMouseEvent>
+#include <QKeyEvent>
 #include "solver.h"
+
+enum class SpawnMode {
+    Normal,
+    Static,
+    Linked
+};
 
 class CanvasWidget : public QWidget {
     Q_OBJECT
@@ -17,17 +24,20 @@ protected:
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
+    void keyPressEvent(QKeyEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
 
 private slots:
     void onTick();
-    void spawnBall();
+    void spawnAtCursor();
 
 private:
     Solver m_solver;
     QTimer* m_timer;
     QTimer* m_spawnTimer;
     QVector2D m_mousePos;
+    SpawnMode m_mode = SpawnMode::Normal;
+    int m_lastLinkedIdx = -1;
     const float m_dt = 1.0f / 60.0f;
 };
 
