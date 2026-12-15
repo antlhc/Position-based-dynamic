@@ -5,6 +5,7 @@ namespace ConstraintSolver {
 
 static void applyBounce(Particle& p, const QVector2D& n, float restitution) {
     float vn = QVector2D::dotProduct(p.v, n);
+     // Disregard micro bounces
     if (vn < -10.0f) {
         p.v -= (1.0f + restitution) * vn * n;
     }
@@ -13,6 +14,7 @@ static void applyBounce(Particle& p, const QVector2D& n, float restitution) {
 void solvePlane(Particle& p, const Plane& plane, float restitution) {
     float dist = QVector2D::dotProduct(p.p_tilde - plane.p_c, plane.n_c) - p.r;
     if (dist < 0.0f) {
+        // Push ball out of wall and apply speed
         p.p_tilde -= dist * plane.n_c;
         applyBounce(p, plane.n_c, restitution);
     }
@@ -24,6 +26,7 @@ void solveStaticCircle(Particle& p, const StaticCircle& circle, float restitutio
     float sdf = d - (circle.R + p.r);
 
     if (sdf < 0.0f && d > 1e-6f) {
+        // Move particle out of static circle
         QVector2D n = diff / d;
         p.p_tilde -= sdf * n;
         applyBounce(p, n, restitution);
@@ -37,6 +40,7 @@ void solveParticleCollision(Particle& pi, Particle& pj, float restitution) {
 
     if (overlap > 0.0f && d > 1e-6f) {
         float w_sum = pi.inv_m + pj.inv_m;
+        // Check if at least one ball can move
         if (w_sum <= 0.0f) return;
 
         QVector2D n = diff / d;

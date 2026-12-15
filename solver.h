@@ -11,7 +11,7 @@ public:
     void addParticle(const Particle& p);
     void addPlane(const Plane& plane);
     void addStaticCircle(const StaticCircle& circle);
-    void addLink(int i, int j, float length, float gamma = 0.8f);
+    void addLink(int i, int j, float length, float gamma = 0.80f);
     void clear();
     void clearPlanes();
 
